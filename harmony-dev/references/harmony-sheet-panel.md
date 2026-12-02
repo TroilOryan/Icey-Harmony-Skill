@@ -952,3 +952,11 @@ private get onSecondLevel(): boolean { return this.settingsRoot !== this.setting
   `PlayMediaSheetHost` / `PlayOutputSheetHost` / `RedeemCodeSheetHost`。
 - **Icey-Reader**（同类移植，含「单宿主多面板」变体）：
   `components/SheetContainer/SheetContainer.ets` + `components/AppSheet/AppSheet.ets` + `components/ReaderSheetHost/ReaderSheetHost.ets`（一个宿主承载多个面板 + 自绘浮层标题带，无返回按钮）。
+
+
+## 十五、表单底部操作与二次确认
+
+- 手机表单的主操作和次操作各占内容区一整行，主操作在上，取消或重置在下。44vp 可作为表单按钮的起点。内容少时用 `SheetSize.FIT_CONTENT`，表单有输入框或内容高度可变时提供滚动并检查键盘升起后的可达性。底部留白使用应用已有的安全区口径。
+- 鸿蒙电脑的独立表单可以用有宽度限制的居中面板，次操作与主操作靠右横排。列表操作使用对应行的原生右键菜单。设备形态决定输入和菜单习惯，窗口可用宽高决定面板尺寸，两者各自判断。
+- 普通的双按钮二次确认可复用 `UIContext.showAlertDialog`。用 `buttonDirection` 在手机纵排与电脑横排之间切换。危险确认保留危险色，将默认焦点留给取消。Promise 封装可在操作回调只记录确认结果，从 `onDidDisappear` 结算，这样按返回、点蒙层和正常取消都会得到未确认结果。
+- GameBuddy 已用本地逻辑测试覆盖两端按钮顺序、取消默认焦点、确认、关闭和打开异常。按钮实际宽度、材质和安全区仍需真机复核。
