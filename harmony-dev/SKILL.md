@@ -55,7 +55,7 @@ version: 1.0.0
 | --- | --- |
 | **改完 ArkTS 先真编译**（本机有 DevEco 自带 hvigorw，别假设没有）／纯逻辑用 Node 直跑编译产物验证／动 rawfile 定长二进制资产 | **`references/harmony-offline-verify.md`** + `scripts/hvbuild.py` 等 |
 | Windows 上 native 交叉编译链炸（`Unable to find libclang` / `'stddef.h' not found` / `multiple input filenames provided` / `CRYPT_E_REVOCATION_OFFLINE` / bash 里 `grep: command not found` / 老版 nm 读不了 rustc 新 `.o`）；路径含空格（`Program Files`）引发的 RUSTFLAGS/环境变量分词问题；clone 后因 .gitignore 忽略的本地产物（预编译库/vendored crate/子模块树）缺失编不过 | **`references/windows-deveco-native-build.md`** |
-| ArkTS 严格模式编译错误（10505001 / arkts-no-any-unknown …）系统性修复；真机 `undefined is not callable` / `this` 归属崩溃；**编译通过但运行不对**（开关没反应/当前行钉死/切歌残留/手势不识别/空格键无反应/`requestFocus` 闪退/重启档位乱/zIndex 压不住） | **`references/harmony-arkts-lint-fix.md`** |
+| ArkTS 严格模式编译错误（10505001 / arkts-no-any-unknown …）系统性修复；真机 `undefined is not callable` / `this` 归属崩溃；**编译通过但运行不对**（开关没反应/当前行钉死/切歌残留/手势不识别/空格键无反应/`requestFocus` 闪退/输入框全选失效/选区被 IME 重置/重启档位乱/zIndex 压不住） | **`references/harmony-arkts-lint-fix.md`** |
 | 用**真机截图**判定「图层/标签到底画没画出来」，拆「没画」还是「不在视野」 | `references/harmony-screenshot-layer-forensics.md` + `scripts/shot_forensics.py` |
 | 清理遗留日志埋点 / 诊断日志，按唯一子串安全批量删改源码 | `references/harmony-log-probe-cleanup.md` |
 | rawfile 二进制资产（星表 Float32 表 / 索引表 / 图数据）改动前的索引安全协议 | `references/binary-asset-protocol.md` + `scripts/bin-table-audit.mjs` |
@@ -90,6 +90,7 @@ version: 1.0.0
 | **桌面服务卡片**（Form Kit）：三件套、`form_config.json`、静态卡片数据注入、卡片不刷新、`FormLink` 点击、背板透明开放能力；**会员身份卡+自定义卡背景**、**设置云同步**（LWW/快照/白名单/接线） | **`references/harmony-form-card.md`**（两册合并版；第 8/9 章） |
 | **应用内「友情应用」推荐页**（多应用互推）：卡片版式、**卡片三级背景（沉浸光感，别写实色底）**、市场详情页直达（`store://`）、第三方深链边界、子页接线两处映射表 | **`references/harmony-friend-apps-page.md`** |
 | 华为 **Reader Kit** 阅读器接入：白屏、翻页裁切、单击不出工具栏、底色/字号不生效、路由与沙箱路径 | `references/harmony-reader-kit-integration.md` |
+| **浏览器 / ArkWeb 嵌入**：HdsNavigation 包 Web 全屏主页（沉浸+悬浮 chrome）、子页标题栏构造器移植、系统材质真光感、Web 硬截断+带缘羽化（vs scrim 注入取舍）、UA 移动版判定字段（Phone+Mobile）、注入与截断互斥语义 | **`references/browser-arkweb-embed.md`**（Icey-Browser 实证八轮真机迭代） |
 | **华为 IAP 内购的价格与折扣**：商品实时价显示（`localPrice`）、**促销价/临时调价划线原价**（`originalLocalPrice` 恒原价）、**订阅首购优惠**（`hasEligibilityForIntroOffer` + `introductoryOffer` 四种 paymentMode 文案翻译，自动结算无需传参）、促销码为何需要服务端签名；Text 划线属性叫 `.decoration` | **`references/harmony-iap-discounts.md`** |
 | **Canvas 全屏自绘性能**（星图/地图/仪表）：很卡、跟手延迟、分段打点全是 0、调用数 > 数据量 | `references/harmony-canvas-frame-pacing.md` |
 | **图形变换 / 相机跟随投影**（内容缩放平移后跑偏、缩放中心不对、特效「完全不对/乱跳」）；Canvas 风格歌词特效（Folia 类）移植取舍；浮层定位不见（Swiper 页高≠窗高）、tooltip 被裁 | **`references/harmony-arkts-transform-camera.md`**（矩阵序 T·R·S / `T = 锚点 − s·cam`） |

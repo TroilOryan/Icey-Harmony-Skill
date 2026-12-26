@@ -334,6 +334,22 @@ grep -rn "=== 1 ? 1 : 0\|> 1 ? 1\|<= 1" entry/src/main/ets --include=*.ets
   正解 = 根容器 `.focusable(true).id('root')` + `onAppear` 里 `requestFocus`（try/catch）+ `.onKeyEvent`；输入框聚焦时焦点自然让渡，不冲突。
 - **API 细节**：`KeyType` 是**全局枚举**（`Down=0/Up=1`，`declarations/enums.d.ts`）无需 import；`@kit.InputKit` 无 `KeyType` 导出；`KeyEvent` 字段是 `type`（非 `keyAction`）、**无 `isRepeat`**；`onKeyPreIme` 签名 `Callback<KeyEvent, boolean>`（返回 `true` 消费）。
 - **同一快捷键两处挂载会同帧双触发**（toggle = 状态回弹）⇒ 只挂一处（全局根），删页内挂点。
+- **`defaultFocus(true)` 对条件渲染动态节点不生效**（2026-12-25 浏览器地址栏实证）：SDK
+  口径「仅在页面首次创建时生效」，适用容器 Page/NavDestination/NavBar/PopUp/Dialog
+  ——`if(编辑态) TextInput` 这类页面渲染后才挂树的节点必然错过 ⇒ 改 `.onAppear` 里
+  `getUIContext().getFocusController().requestFocus(id)`（组件已挂树后调用有效）。
+- **程序性 `requestFocus` 不触发 `.onFocus`**（真机实证：键盘已弹起而 onFocus 从未回调）
+  ⇒ 依赖 onFocus 做首次聚焦副作用的逻辑（全选/预填校验等）挂在 onFocus 上永远不跑。
+- **TextInputController.setTextSelection 全选要延迟，挂 onAppear 不挂 onFocus**：
+  立即全选会被 IME 弹起 bind 过程重置选区（150ms 不够，300ms 真机实证稳定）。正解链：
+  `.onAppear` → `requestFocus(id)`（try/catch，见上）→ `setTimeout 300ms` →
+  `controller.setTextSelection(0, text.length, { menuPolicy: MenuPolicy.HIDE })`；
+  controller 必须经 `TextInput({ controller })` 构造参数绑定，裸 `new` 不传=无效；
+  `MenuPolicy.HIDE` 显式压掉系统选区菜单。**TextInput 没有 setSelection**（那是
+  TextBaseController 家族的），别找错 API。
+- **输入落点=选区起点并替换选区**：地址栏类「点击填入旧值」场景若没全选，输入会**插在
+  光标处拼出脏串**（`https://a.cohttps://b.com` 这类含合法 scheme 的脏值还能被 URL
+  解析放行）——主流浏览器「点地址栏=全选」即此语义，自动化注入同样受制。
 
 ### 16. 🔴 手势静默失效家族（2026-10-21 实证，全部编译零报错）
 

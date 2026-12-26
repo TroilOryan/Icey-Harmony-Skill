@@ -509,6 +509,54 @@ export class SettingsManager {
     });
   }
 
+  /// **搜索框专用加强材质**（对齐 player 版 SettingsManager，2026-12-25 补齐：
+  /// 模板此前缺 materialForSearchBar/materialTinted 两方法，而同模板 MaterialLayer.ets
+  /// 84/90 行会调用它们——凡 import MaterialLayer 即编译 FAIL 10505001，基线错配）
+  /// 复用 menu 档区间（THIN(1)~THICK(3)），不套用 materialFor('search') 的「光感自动反色」夹薄
+  /// （那条会把弱/平衡挡压到 THIN，搜索框观感偏薄）。只给"悬浮在内容上的搜索框"用，
+  /// 不动 materialFor/materialSystem 既有出口；applyShadow 保持 true（材质自带阴影）。
+  static materialForSearchBar(): uiMaterial.ImmersiveMaterial | undefined {
+    if (!SettingsManager.materialAvailable()) return undefined;
+    const lv = SettingsManager.materialLevel;
+    // menu 建议区间：强(0)→THIN(1) / 平衡(1)→REGULAR(2) / 弱(2)→THICK(3) / 自适应(10)→THICK(3)
+    const style = lv === 0 ? 1 : (lv === 1 ? 2 : 3);
+    return new uiMaterial.ImmersiveMaterial({
+      style: style,
+      materialColor: SettingsManager.systemMaterialColor(),
+      // 反色保持跟随设置：够薄才可能触发，若触发不了也不影响观感
+      colorInvert: SettingsManager.materialColorInvert,
+      applyShadow: true,
+    });
+  }
+
+  /// #RRGGBB → #AARRGGBB（alpha 字节前置）。模板无 CoverColorExtractor，放严格本地版：
+  /// 格式不合法返回 null（调用方回退无着色路径）。alpha 口径为 0~255 整数（player 实证教训：
+  /// 传分数 0.24 会被取整成 0 → 着色完全透明，"玻璃不变色"即此因）
+  private static withAlphaHex(hex: string, alphaByte: number): string | null {
+    const ok = /^#[0-9A-Fa-f]{6}$/.test(hex);
+    if (!ok) return null;
+    const a = (alphaByte & 0xFF).toString(16).toUpperCase();
+    return `#${a.length === 1 ? '0' + a : a}${hex.slice(1)}`;
+  }
+
+  /// 封面/主色调材质（对齐 player 版 SettingsManager，2026-12-25 补齐，原因见上）：
+  /// 材质着色用指定主色半透明取代系统深浅着色；**关闭自动反色**（文字对比色由调用方自控）。
+  /// ultraThin=true（自适应挡 10）强制取系统策略最薄档 ULTRA_THIN(0)；着色透明度 24%（0x3D）。
+  /// tintColor 非法（<7 位或非 #RRGGBB）一律回退 materialFor(scope)，永不空指针
+  static materialTinted(scope: MaterialScope, tintColor: string, ultraThin: boolean = false): uiMaterial.ImmersiveMaterial | undefined {
+    if (!SettingsManager.materialAvailable()) return undefined;
+    if (!tintColor || tintColor.length < 7) return SettingsManager.materialFor(scope);
+    const color = SettingsManager.withAlphaHex(tintColor, 0x3D);
+    if (color === null) return SettingsManager.materialFor(scope);
+    return new uiMaterial.ImmersiveMaterial({
+      // ultraThin = 自适应挡取系统策略最薄档（0 = ULTRA_THIN，即 materialSystem(0) 那一档）
+      style: ultraThin ? 0 : SettingsManager.systemMaterialStyleFor(scope),
+      materialColor: color,
+      colorInvert: false,
+      applyShadow: true,
+    });
+  }
+
   /// 弹窗面板的「实际观感底色」：材质可用时面板 = 材质提亮后的 surface（比背景亮一档）；
   /// 不可用时面板就是实色背景。给压在面板上的自绘浮层（标题带渐变等）取基色用
   static sheetSurfaceColor(): string {
