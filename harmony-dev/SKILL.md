@@ -67,6 +67,7 @@ version: 1.0.0
 | 半模态弹窗 `bindSheet` **自绘标题带 + 边缘渐变模糊**；内容穿不进标题带、标题下硬切割；高度塌成一条/恒满屏；横屏变悬浮卡片；标题与系统关闭按钮不对齐；同页多弹窗蒙层叠压 | **`references/harmony-sheet-panel.md`** |
 | 标题栏 / 导航栏按钮弹出**下拉菜单**（`PromptAction.openMenu` 命令式）；`bindMenu` 锚点弹不出；二级菜单切换 | **`references/harmony-titlebar-menu.md`** |
 | 手机端自研**侧滑抽屉**；`SheetType.SIDE` 不生效；跟手黏手；**加了抽屉后页面点不动/列表滚不动** | **`references/harmony-side-drawer.md`** |
+| **PC（2in1）桌面顶带 / 自定义标题栏**：合并标题栏 + 布局截断顶带、行高单真源、窗口控制按钮让位、两态地址栏、chip 自适应标签条 | **`references/harmony-pc-topbar.md`** |
 | **分段按钮（SegmentButton）**：做「电子书/漫画」「全部/收藏」这类**同页数据过滤**切换；`Segmented` 组件不存在；间距不生效；回调链式报错 | 见下方铁律 13（无需翻册） |
 | **共享元素「一镜到底」转场**（缩略图 → 全屏预览/详情页）：关闭时黑底连图片一起瞬间消失、看不到飞回；`geometryTransition` 调来调去不生效 | **`references/harmony-app-template.md` → LSN-039**（⚠️ 铁律：`geometryTransition` **只与 Navigation 的 push/pop 搭配**，**禁与 `bindContentCover` 混用**） |
 
