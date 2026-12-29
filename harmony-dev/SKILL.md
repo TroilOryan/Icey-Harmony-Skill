@@ -77,6 +77,7 @@ version: 1.0.0
 | --- | --- |
 | **沉浸光感 / 材质**（ImmersiveMaterial / uiMaterial / Hds）：官方默认档表、四种 scope、封面色调材质、Toggle 承载层、挡位实时生效三件套、标题栏模糊跨页残留 | **`references/harmony-material-layer.md`** |
 | **自定义背景（壁纸）**：深浅色双槽位、模糊度滑块、选图落沙箱存 `file://`（禁 base64）、壁纸透出、重启后壁纸消失 | `references/harmonyos-arkts-custom-background.md` |
+| **Slider 调节滑条 / 媒体进度 scrubber**：Icey 系统一口径（InSet 40/20/10/16 全圆角 + 主题三角色 + Moving 预览·End/Click 落盘 + scrubber 防回环）；改滑条/进度条前先读 | **`references/harmony-slider.md`**（2026-12-29 定案，player slider 改造照此执行） |
 | **加载态**：首屏 / 数据恢复 / 导入中的 loading（一律系统 `LoadingProgress`，禁自绘） | `references/harmony-system-loading.md` |
 | 系统符号 `sys.symbol.*` 画进 PixelMap / 离屏位图（播控封面、通知图标、卡片、分享图） | `references/harmony-symbol-outline-to-pixelmap.md` |
 | **文字辉光 / 光晕 / 发光**（歌词特效、霓虹字）：`.shadow` 出矩形色块、Canvas 辉光重影/裁切/resize 空白、`.blur` 边缘硬切出「文字矩形」 | **`references/harmony-arkts-text-glow.md`**（终案 = 双层 Text；blur 余量 = 3×半径） |
@@ -422,6 +423,7 @@ node   <skill>/scripts/bin-table-audit.mjs <bin 文件> <每元素 float 数> [�
 | `harmony-symbol-outline-to-pixelmap` | `references/harmony-symbol-outline-to-pixelmap.md` |
 | `harmony-form-card` + `harmonyos-arkts-form-card` | `references/harmony-form-card.md`（两册已合并） |
 | `harmonyos-arkts-custom-background` | `references/harmonyos-arkts-custom-background.md` |
+| `harmony-slider`（新沉淀分册，无旧技能壳） | `references/harmony-slider.md` |
 | `harmony-reader-kit-integration` | `references/harmony-reader-kit-integration.md` |
 | `harmony-canvas-frame-pacing` | `references/harmony-canvas-frame-pacing.md` |
 | `stellarium-hips-landscape` | `references/stellarium-hips-landscape.md` |

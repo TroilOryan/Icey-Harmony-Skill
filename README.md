@@ -29,7 +29,7 @@ cp -r ./harmony-dev ~/.workbuddy/skills/
 ```
 harmony-dev/
 ├── SKILL.md            入口：11 条通用铁律 + 任务路由表（触发场景 → 该读哪册）+ 本机环境坑
-├── references/         22 个领域分册（一字未删的实战沉淀）
+├── references/         28 个领域分册（一字未删的实战沉淀）
 ├── scripts/            9 个可直接调用的诊断/构建脚本
 └── assets/             TEMPLATE_MANIFEST.md + template/（56 文件可移植模板工程，编译全绿）
                         + harmony-standard/（下一代标准工程副本，基建全集 v2 草案，编译绿）
@@ -43,11 +43,11 @@ harmony-dev/
 | **基建 / 脚手架** | `references/harmony-app-template.md`（38 条铁律 / 8 条工作流 / 坑点速查表 / 28 条 LSN）+ `references/harmony-app-template/workflows.md`（W1~W8 可复制代码）+ `assets/template/` |
 | **编译 / 验证 / 排错** | `harmony-offline-verify.md`、`harmony-arkts-lint-fix.md`、`harmony-screenshot-layer-forensics.md`、`harmony-log-probe-cleanup.md`、`binary-asset-protocol.md` |
 | **弹窗 / 菜单 / 抽屉** | `harmony-sheet-panel.md`、`harmony-titlebar-menu.md`、`harmony-side-drawer.md` |
-| **观感 / 材质 / 背景** | `harmony-material-layer.md`、`harmonyos-arkts-custom-background.md`、`harmony-system-loading.md`、`harmony-symbol-outline-to-pixelmap.md`、`harmony-arkts-text-glow.md`（文字辉光/Canvas 装饰层）、`harmony-tabbar-footer.md`（底部栏边距与配色，player 真源）、`harmony-interaction-feel.md`（交互手感/动效哲学，改编自 Apple WWDC，非视觉权威） |
+| **观感 / 材质 / 背景** | `harmony-material-layer.md`、`harmonyos-arkts-custom-background.md`、`harmony-slider.md`（调节滑条/媒体进度 scrubber 统一口径）、`harmony-system-loading.md`、`harmony-symbol-outline-to-pixelmap.md`、`harmony-arkts-text-glow.md`（文字辉光/Canvas 装饰层）、`harmony-tabbar-footer.md`（底部栏边距与配色，player 真源）、`harmony-interaction-feel.md`（交互手感/动效哲学，改编自 Apple WWDC，非视觉权威） |
 | **能力接入 / 专项** | `harmony-form-card.md`（两册合并）、`harmony-friend-apps-page.md`（友情应用推荐页）、`harmony-reader-kit-integration.md`、`harmony-canvas-frame-pacing.md`、`harmony-arkts-transform-camera.md`（图形变换/相机投影）、`stellarium-viewport-alignment.md`、`stellarium-hips-landscape.md` |
 
 | **PC（2in1）桌面顶带 / 自定义标题栏** | `harmony-pc-topbar.md` |
-### 分册清单（27 册）
+### 分册清单（28 册）
 
 | 分册 | 用途 |
 | --- | --- |
@@ -70,6 +70,7 @@ harmony-dev/
 | `harmony-interaction-feel.md` | 交互手感 / 动效哲学（改编自 Apple WWDC *Designing Fluid Interfaces*，映射 ArkUI）：响应、1:1 跟手、中断性、弹簧、速度交接、动量投射、橡皮筋、多模态反馈、减弱动效；**仅手感参考，非视觉权威**（材质/配色/字体仍走 Hds） |
 | `harmony-tabbar-footer.md` | 底部导航栏统一规范（player 真源）：底边距公式 `2+max(SafeArea.bottom, is2in1?12:0)`、未选中纯黑/纯白、**PC 截图核对清单**（跨项目翻车三次台账） |
 | `harmonyos-arkts-custom-background.md` | 自定义背景（双槽位壁纸 + 模糊度）：选图落沙箱存 `file://`（禁 base64） |
+| `harmony-slider.md` | Slider 调节滑条 / 媒体进度 scrubber 统一口径（Icey 系 2026-12-29 定案）：InSet 40/20/10/16 全圆角、主题三角色（accent/onAccent/controlBackground）、Moving 预览·End/Click 落盘、禁用态成对、离散档位刻度标签变体、scrubber 防回环 |
 | `harmony-system-loading.md` | 加载态一律系统 `LoadingProgress`，禁自绘加载动画（用户定案） |
 | `harmony-symbol-outline-to-pixelmap.md` | 系统符号 `sys.symbol.*` 画进 PixelMap / 离屏位图 |
 | `harmony-form-card.md` | 桌面服务卡片（Form Kit）：三件套、数据注入、刷新、FormLink、背板透明（原两册合并） |
