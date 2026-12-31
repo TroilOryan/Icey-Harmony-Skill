@@ -53,6 +53,9 @@
    顶部渐变模糊带宽封顶 **96px**（`SHEET_BLUR_BAND_VP`）此前已定案；宽屏 dialog 的标题行同步改成
    **浮层**（无实色标题条），与窄屏浮层共用同一组尺寸常量（结论 6.5）。
 
+9. **恒定模糊带不是唯一解：头部糊化还有「滚动驱动」变体——静止零模糊、上滚才渐入（2026-12-31 定案）。**
+   把模糊强度挂在**滚动 offset** 上而不是位置上：`resolveHeaderBlurRadius(offsetY)` = offset≤0 → 0，上滚 8vp 内 0→满；modifier 里 **radius≤0 必须直接 return**（挂 radius 0 的 `linearGradientBlur` 也会创建模糊节点，纯浪费）。档位固定 `[[1,0],[1,0.05],[0,0.14],[0,1]]` 只糊组件自身顶部 14%，**无需 `onAreaChange` 实测视口高、无 `contentEndOffset` 行程补偿连锁**；半径 20px 跟着带宽走（带短 → 轻量级），与恒定带的 96px 是两套口径，**不可互相"修正"**。适合「标题浮层 + 内容自然下滚」的页面与弹窗，普通滚动页同配方；配方与接线模板见第四节末尾变体小节。
+
 ## 一、为什么必须自绘浮层（完整推理链，可引用）
 
 | 曾试过的方案 | 为何不成立 |
@@ -423,6 +426,56 @@ function blurStops(componentHeight: number): FractionStop[] {
 
 ### 性能
 GPU 模糊，作用在滚动列表上**每帧重采样**。若真机滚动掉帧：优先调小 `SHEET_BLUR_RADIUS`；仍不足则缩短 `SHEET_BLUR_BAND_VP`。
+
+### 变体：滚动驱动的轻量头部糊化（静止零模糊，上滚才渐入；2026-12-31 自 Icey-Browser 全仓配方沉淀）
+
+与上面 SheetContainer 的「恒定模糊带」是**同一接口（`linearGradientBlur`）的两种驱动方式**，不是对错关系，按场景选：
+
+| | 恒定模糊带（上文 SheetContainer） | 滚动驱动头部糊化 |
+|---|---|---|
+| 模糊强度由什么决定 | **位置**（内容一进顶带就糊） | **滚动 offset**（静止 0，上滚渐入） |
+| 静止首行 | 靠档位曲线尾部 ≈0 兜底 | 天然清晰 |
+| 依赖 | `onAreaChange` 实测视口高 + `contentEndOffset` 行程补偿 | 只要一个 Scroller |
+| 适用 | 弹窗要「内容顶进标题带」的沉浸观感 | 标题浮层 + 内容自然下滚的页面/弹窗 |
+
+配方（两常量 + 一组固定档位 + 一个 AttributeModifier）：
+
+```ts
+const HEADER_BLUR_MAX_PX = 20;    // px 口径（结论 3）；糊化带只有组件顶部 14%，20px 足够
+const HEADER_BLUR_RANGE_VP = 8;   // 上滚 8vp 内模糊 0→满：肉眼读作「内容正在钻进标题下」
+const HEADER_BLUR_STOPS: FractionStop[] = [[1, 0], [1, 0.05], [0, 0.14], [0, 1]];
+
+function resolveHeaderBlurRadius(offsetY: number): number {
+  if (offsetY <= 0) return 0;
+  return HEADER_BLUR_MAX_PX * Math.min(1, offsetY / HEADER_BLUR_RANGE_VP);
+}
+
+class HeaderBlurModifier implements AttributeModifier<CommonAttribute> {
+  private radius: number;
+  private stops: FractionStop[];
+  constructor(radius: number, stops?: FractionStop[]) {
+    this.radius = radius;
+    this.stops = stops ?? HEADER_BLUR_STOPS;
+  }
+  applyNormalAttribute(instance: CommonAttribute): void {
+    // 关键：radius<=0 直接 return——挂 radius 0 的 linearGradientBlur 也会创建模糊节点，纯浪费
+    if (this.radius <= 0) return;
+    instance.linearGradientBlur(this.radius,
+      { fractionStops: this.stops, direction: GradientDirection.Bottom });
+  }
+}
+
+function headerBlurModifier(radius: number, stops?: FractionStop[]): HeaderBlurModifier {
+  return new HeaderBlurModifier(radius, stops);
+}
+```
+
+接线（宿主组件统一模板）：
+
+- `@State headerBlurRadius: number = 0`；滚动容器上 `.attributeModifier(headerBlurModifier(this.headerBlurRadius))`——**必须挂在 Scroll 本体**，父 wrapper 糊不了滚动的子节点（结论 2 同源）。
+- `onDidScroll` → `this.headerBlurRadius = resolveHeaderBlurRadius(scroller.currentOffset().yOffset)`（**读 Scroller 的 `currentOffset().yOffset`，不要累计帧增量**），`onAppear` 同步一次初值；翻页/切换内容时归零重置。
+- 档位语义：组件顶部 5% 区间全糊、14% 处归零——只糊最顶一小条，往下内容零影响，所以半径 20px 就够；恒定带是 96vp 长带所以配 96px。**半径量级跟着带宽走，两套数值不可互相"修正"**（20px 用在恒定带里确实 ≈6.7vp 无模糊感——结论 3 依然成立，这里是带短才敢用轻量级）。
+- 档位是「组件高的比例」且固定 4 档 ⇒ **不需要** `onAreaChange` 实测视口高，也没有 `contentEndOffset` 行程补偿的连锁（结论 4.5 那套只在恒定带需要）。
 
 ## 五、标题带底色渐隐（浮层侧）
 
@@ -952,7 +1005,9 @@ private get onSecondLevel(): boolean { return this.settingsRoot !== this.setting
   `PlayMediaSheetHost` / `PlayOutputSheetHost` / `RedeemCodeSheetHost`。
 - **Icey-Reader**（同类移植，含「单宿主多面板」变体）：
   `components/SheetContainer/SheetContainer.ets` + `components/AppSheet/AppSheet.ets` + `components/ReaderSheetHost/ReaderSheetHost.ets`（一个宿主承载多个面板 + 自绘浮层标题带，无返回按钮）。
-
+- **Icey-Browser**（滚动驱动头部糊化变体的来源仓，全仓 30+ 组件统一配方，2026-12-31 沉淀）：
+  糊化核心 `BrowserModalBottomSheet.ets`（`BROWSER_SHEET_HEADER_BLUR_STOPS` + `resolveBrowserSheetHeaderBlurRadius` + `BrowserSheetHeaderBlurModifier` 工厂，radius≤0 不挂模糊）；
+  宿主样板 `HomePageSettingsSheet.ets`（Stack 叠层：Column{Scroll} 打底 + 标题浮层 + 关闭钮浮层，`onDidScroll`/`onAppear` 同步 radius，翻页重置）。该口径不限于弹窗，普通滚动页（Tabs 浮层、列表页头部等）同配方复用。
 
 ## 十五、表单底部操作与二次确认
 
