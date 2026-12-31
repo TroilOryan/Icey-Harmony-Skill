@@ -10,6 +10,7 @@ description: >-
   转场/一镜到底/共享元素/geometryTransition/bindContentCover/图片预览/全屏预览/缩略图飞入飞出；弹窗/底部弹窗/bindSheet/半模态/确认弹窗/AppSheet/宽屏dialog/下拉菜单/标题栏菜单/openMenu/菜单分割线；
   主题/深浅色/暗色模式/自定义背景/壁纸/毛玻璃/沉浸光感/材质/GlassCard/模糊；
   安全区/状态栏/全屏/挖孔/标题栏/侧滑抽屉/抽屉；底部栏/底栏/页签栏/底部导航/底栏贴底/底栏边距/barBottomMargin/底栏配色/未选中色/纯黑纯白；图标/加个图标/sys.symbol/系统符号/SymbolGlyph；
+  换图标/动态图标/应用图标切换/appInfoManager/alternateIcons/备用图标/图标管理/AGC 图标/图标审核/AppGallery Kit；
   运行日志/AppLogger/清理埋点/诊断日志/更新日志；桌面卡片/服务卡片/widget/form/form_config/updateForm；
   编译报错/10505001/arkts-no-any-unknown/编译不过/改了没生效/hvigor 报错/点不动/命中失灵/白屏/空屏/无限 loading/正在排版/残留模糊；
   很卡/掉帧/跟手延迟/帧耗时/性能打点/Canvas 卡顿；阅读器/阅读页/Reader Kit；星图/Stellarium/HiPS/视野/fov/投影；
@@ -89,6 +90,7 @@ version: 1.0.0
 
 | 你要做什么 | 读哪册 |
 | --- | --- |
+| **应用换图标 / 动态图标**（桌面图标主题切换）：图标管理服务（appInfoManager 三接口与错误码）、**AGC 后台开通/建图标/审核/配额全流程**、本地 alternateIcons 路线（API 26）、未上架=空列表、系统自定义主题冲突 1006800013 | **`references/harmony-app-icon-dynamic.md`**（Icey-Browser 实装 + 官方文档实录） |
 | **桌面服务卡片**（Form Kit）：三件套、`form_config.json`、静态卡片数据注入、卡片不刷新、`FormLink` 点击、背板透明开放能力；**会员身份卡+自定义卡背景**、**设置云同步**（LWW/快照/白名单/接线） | **`references/harmony-form-card.md`**（两册合并版；第 8/9 章） |
 | **应用内「友情应用」推荐页**（多应用互推）：卡片版式、**卡片三级背景（沉浸光感，别写实色底）**、市场详情页直达（`store://`）、第三方深链边界、子页接线两处映射表 | **`references/harmony-friend-apps-page.md`** |
 | 华为 **Reader Kit** 阅读器接入：白屏、翻页裁切、单击不出工具栏、底色/字号不生效、路由与沙箱路径 | `references/harmony-reader-kit-integration.md` |
